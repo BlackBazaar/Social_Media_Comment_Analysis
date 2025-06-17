@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login Page</title>
+    <link rel="stylesheet" href="..\static\Css\Login.css">
+</head>
+<body>
+    <div class="login-container">
+        <h2>Sign up</h2>
+        {% with messages = get_flashed_messages() %}
+            {% if messages %}
+                {% for msg in messages %}
+                    <p>{{msg}}</p>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}        
+        <form action="#" method="post">
+            <div class="form-group">
+                <label for="email">Username:</label>
+                <input type="text" id="username" name="username" placeholder="Enter Username" required>
+            </div>
+            <div class="form-group">
+                <label for="email">Email:</label>
+                <input type="text" id="email" name="email" placeholder="Enter Email" required>
+            </div>
+            <div class="form-group">
+                <label for="password">Password:</label>
+                <input type="password" id="password" name="password" placeholder="Enter Password"required>
+            </div>
+            <button type="submit">Sign up</button>
+        </form>
+        <div class="signup-link">
+            <p>Do you have an account? <a href="{{url_for('login')}}">Sign in</a></p>
+        </div>
+    </div>
+</body>
+</html>
+
+
+

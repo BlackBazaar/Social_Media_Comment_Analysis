@@ -1,0 +1,231 @@
+{% extends "layout.html" %}
+{% block title %} Main Page {% endblock %}
+
+{% block home %}  <a class="nav-link" href="{{url_for('Index')}}">Home</a> {% endblock %}
+{% block logout %} <a class="nav-link" href="{{url_for('logout')}}">Logout</a> {% endblock %}
+{% block edit %} <a class="nav-link" href="{{url_for('useredit')}}">Edit</a> {% endblock %}
+{% block username %} <a class="nav-link" href="#">{{username}}</a> {% endblock %}
+
+{% block body %}
+<div class="container mt-5">
+    <h1 class="text-center">Comment Analyzer</h1>
+    <form id="analyzeForm" action="#" method="post">
+        <div class="form-group">
+            <label for="media">Comment Analyze:</label>
+            <select id="media" name="media" class="form-control" onchange="toggleOptions(); updateTimeWarning(); validateForm();" required>
+                <option value="" disabled selected>Select an option</option>
+                <option value="Instagram">Instagram</option>
+                <option value="LinkedIn">LinkedIn</option>
+                <option value="Mix">Mix</option>
+            </select>
+        </div>
+
+        <div id="linkedin-options" style="display:none;">
+            <div class="form-group">
+                <label for="linkedinAccountURL">LinkedIn Account URL:</label>
+                <input type="text" class="form-control" id="linkedinAccountURL" name="linkedinAccountURL" placeholder="Enter Account URL">
+            </div>
+            <div class="form-group">
+                <label for="linkedinEmail">LinkedIn Email:</label>
+                <input type="email" class="form-control" id="linkedinEmail" name="linkedinEmail" placeholder="Enter LinkedIn Email">
+            </div>
+            <div class="form-group">
+                <label for="linkedinPassword">LinkedIn Password:</label>
+                <input type="password" class="form-control" id="linkedinPassword" name="linkedinPassword" placeholder="Enter LinkedIn Password">
+            </div>
+        </div>
+
+        <div id="instagram-options" style="display:none;">
+            <div class="form-group">
+                <label for="InstagramAccountURL">Instagram Account URL:</label>
+                <input type="text" class="form-control" id="InstagramAccountURL" name="InstagramAccountURL" placeholder="Enter Account URL">
+            </div>
+            <div class="form-group">
+                <label for="instagramEmail">Instagram Email:</label>
+                <input type="email" class="form-control" id="instagramEmail" name="instagramEmail" placeholder="Enter Instagram Email">
+            </div>
+            <div class="form-group">
+                <label for="instagramPassword">Instagram Password:</label>
+                <input type="password" class="form-control" id="instagramPassword" name="instagramPassword" placeholder="Enter Instagram Password">
+            </div>
+        </div>
+
+        <div id="mix-options" style="display:none;">
+            <div class="form-group">
+                <label for="mixLinkedinURL">LinkedIn Account URL:</label>
+                <input type="text" class="form-control" id="mixLinkedinURL" name="mixLinkedinURL" placeholder="Enter LinkedIn URL">
+            </div>
+            <div class="form-group">
+                <label for="mixLinkedinEmail">LinkedIn Email:</label>
+                <input type="email" class="form-control" id="mixLinkedinEmail" name="mixLinkedinEmail" placeholder="Enter LinkedIn Email">
+            </div>
+            <div class="form-group">
+                <label for="mixLinkedinPassword">LinkedIn Password:</label>
+                <input type="password" class="form-control" id="mixLinkedinPassword" name="mixLinkedinPassword" placeholder="Enter LinkedIn Password">
+            </div>
+            <div class="form-group">
+                <label for="mixInstagramURL">Instagram Account URL:</label>
+                <input type="text" class="form-control" id="mixInstagramURL" name="mixInstagramURL" placeholder="Enter Instagram URL">
+            </div>
+            <div class="form-group">
+                <label for="mixInstagramEmail">Instagram Email:</label>
+                <input type="email" class="form-control" id="mixInstagramEmail" name="mixInstagramEmail" placeholder="Enter Instagram Email">
+            </div>
+            <div class="form-group">
+                <label for="mixInstagramPassword">Instagram Password:</label>
+                <input type="password" class="form-control" id="mixInstagramPassword" name="mixInstagramPassword" placeholder="Enter Instagram Password">
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label for="postNum">How many posts:</label>
+            <select id="postNum" name="postNum" class="form-control" onchange="updateTimeWarning()" required>
+                <option value="" disabled selected>Select an option</option>
+                <option value="10">10</option>
+                <option value="20">20</option>
+                <option value="30">30</option>
+            </select>
+        </div>
+
+        <div id="time-warning" class="alert alert-danger mt-3">
+            <!-- Time warning message will be updated here -->
+        </div>
+
+        <div id="statusMessage" class="alert alert-success mt-3">
+            <!-- Status message will be updated here -->
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-block">Submit</button>
+    </form>
+</div>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        document.getElementById("statusMessage").style.display = "none";
+        toggleOptions();
+    });
+
+    function toggleOptions() {
+        var selectedOption = document.getElementById("media").value;
+        document.getElementById("linkedin-options").style.display = (selectedOption === "LinkedIn") ? "block" : "none";
+        document.getElementById("instagram-options").style.display = (selectedOption === "Instagram") ? "block" : "none";
+        document.getElementById("mix-options").style.display = (selectedOption === "Mix") ? "block" : "none";
+        // Also update time warning
+        updateTimeWarning();
+        // Validate form fields
+        validateForm();
+    }
+    
+    function validateForm() {
+        var selectedOption = document.getElementById("media").value;
+        var formElements = document.querySelectorAll("#linkedin-options input, #instagram-options input, #mix-options input");
+        
+        // Reset all fields to not required
+        formElements.forEach(function(el) {
+            el.removeAttribute('required');
+        });
+
+        // Set fields as required based on selected option
+        if (selectedOption === "LinkedIn") {
+            document.querySelectorAll("#linkedin-options input").forEach(function(el) {
+                el.setAttribute('required', 'required');
+            });
+        } else if (selectedOption === "Instagram") {
+            document.querySelectorAll("#instagram-options input").forEach(function(el) {
+                el.setAttribute('required', 'required');
+            });
+        } else if (selectedOption === "Mix") {
+            document.querySelectorAll("#mix-options input").forEach(function(el) {
+                el.setAttribute('required', 'required');
+            });
+        }
+    }
+
+    function updateTimeWarning() {
+        var selectedOption = document.getElementById("media").value;
+        var postNum = document.getElementById("postNum").value;
+        var timeWarning = document.getElementById("time-warning");
+
+        let timeMessage = '';
+        if (postNum) {
+            if (postNum == '10') {
+                if (selectedOption == 'Mix') {
+                    timeMessage = 'Instagram and LinkedIn take 3 - 5 minutes';
+                } else if (selectedOption == 'Instagram') {
+                    timeMessage = 'Instagram takes 3 - 5 minutes';
+                } else if (selectedOption == 'LinkedIn') {
+                    timeMessage = 'LinkedIn takes 1 - 3 minutes';
+                }
+            } else if (postNum == '20') {
+                if (selectedOption == 'Mix') {
+                    timeMessage = 'Instagram and LinkedIn take 5 - 7 minutes';
+                } else if (selectedOption == 'Instagram') {
+                    timeMessage = 'Instagram takes 5 - 7 minutes';
+                } else if (selectedOption == 'LinkedIn') {
+                    timeMessage = 'LinkedIn takes 3 - 5 minutes';
+                }
+            } else if (postNum == '30') {
+                if (selectedOption == 'Mix') {
+                    timeMessage = 'Instagram and LinkedIn take 7 - 9 minutes';
+                } else if (selectedOption == 'Instagram') {
+                    timeMessage = 'Instagram takes 7 - 9 minutes';
+                } else if (selectedOption == 'LinkedIn') {
+                    timeMessage = 'LinkedIn takes 4 - 6 minutes';
+                }
+            }
+            timeWarning.style.display = 'block';
+            timeWarning.textContent = timeMessage;
+        } else {
+            timeWarning.style.display = 'none';
+        }
+    }
+
+    document.getElementById("analyzeForm").addEventListener("submit", function (event) {
+        var statusMessage = document.getElementById("statusMessage");
+        statusMessage.style.display = 'block';
+        
+        event.preventDefault();
+        var formData = new FormData(this);
+
+        fetch('/FormSelection', {
+            method: 'POST',
+            body: formData
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.status === 'Data written') {
+                var media = document.getElementById("media").value;
+
+                fetch('/start_process', {
+                    method: 'POST',
+                    body: new URLSearchParams(new FormData(this))
+                })
+                .then(response => response.json())
+                .then(data => {
+                    var processId = data.process_id;
+                    checkProcessStatus(processId);
+                });
+            }
+        });
+    });
+
+    function checkProcessStatus(processId) {
+        fetch('/check_status/' + processId)
+        .then(response => response.json())
+        .then(data => {
+            if (data.status === 'running') {
+                document.getElementById("statusMessage").textContent = "Processing, you will be directed to the result page please wait...";
+                setTimeout(() => checkProcessStatus(processId), 5000);
+            } else if (data.status === 'complete') {
+                fetch('/get_results/' + processId)
+                .then(response => response.json())
+                .then(resultData => {
+                    sessionStorage.setItem('analysisResult', resultData.result);
+                    window.location.href = '/Result';
+                });
+            }
+        });
+    }
+</script>
+
+{% endblock %}

@@ -1,0 +1,50 @@
+{% extends "layout.html" %}
+{% block title %} Result Page {% endblock %}
+
+{% block home %}  <a class="nav-link" href="{{url_for('Index')}}">Home</a> {% endblock %}
+{% block logout %} <a class="nav-link" href="{{url_for('logout')}}">Logout</a> {% endblock %}
+{% block edit %} <a class="nav-link" href="{{url_for('useredit')}}">Edit</a> {% endblock %}
+{% block username %} <a class="nav-link" href="#">{{username}}</a> {% endblock %}
+{% block login %}{% endblock %}
+{% block logup %}{% endblock %}
+
+{% block body %}
+<div class="container mt-5">
+    <h1 class="text-center">Analysis Result</h1>
+    <div id="resultContent" class="mt-4"></div>
+    <a href="{{ url_for('download_photo') }}" class="btn btn-primary">Download Pie Chart</a>
+    <a href="{{ url_for('download_comments') }}" class="btn btn-primary">Download Comments</a>
+</div>
+{% endblock %}
+
+{% block script %}
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        var resultContent = sessionStorage.getItem('analysisResult');
+        
+        if (resultContent) {
+            var resultContainer = document.getElementById("resultContent");
+            var formattedContent = formatComments(resultContent);
+            resultContainer.innerHTML = formattedContent;
+        }
+    });
+
+    function formatComments(data) {
+        // Split the result into sections
+        var sections = data.split('\n\n');
+        var formatted = '';
+
+        sections.forEach(section => {
+            var lines = section.split('\n');
+            var title = lines.shift(); // First line is the title
+            
+            formatted += `<h2>${title}</h2>`;
+            lines.forEach(line => {
+                formatted += `<p>${line}</p>`;
+            });
+        });
+
+        return formatted;
+    }
+</script>
+{% endblock %}
